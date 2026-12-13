@@ -29,20 +29,44 @@
 
 ## Установка на Станцию
 
-Требуется установленный [YAM v2](https://github.com/nyakokitsu/yam).
-Скачайте `.yampkg` из [последнего релиза](https://github.com/SPAWNRYS-ban/ytm-alice/releases/latest) и установите:
+Требуется установленный [YAM v2](https://github.com/nyakokitsu/yam) и SSH-доступ к колонке (root).
 
-Выберите пакет для своей модели: `yandexmicro` — Лайт 1,
-`yandexmini_2` — Мини 2 (обе версии). Для остальных Linux-моделей см.
-[матрицу стенда](docs/KUYASE-MATRIX.md) и [сборку](docs/BUILDING.md).
-Пакеты содержат общий медиаслой ARM32/ARM64 с автоматическим выбором ABI.
-Ниже приведён пример для Лайт 1;
-для Мини 2 используйте файл `ytm-alice-0.7.8-yandexmini_2.yampkg`.
+Готовые пакеты этой сборки — [релиз `v0.7.8-fork`](https://github.com/dimakokh/ytm-alice/releases/tag/v0.7.8-fork).
+Скачайте файл `ytm-alice-0.7.8-fork-<платформа>.yampkg` для своей модели:
+
+| Модель | Платформа |
+| --- | --- |
+| Станция Лайт 1 | `yandexmicro` |
+| Станция Мини 1 | `yandexmini` |
+| Станция Мини 2 (с часами и без) | `yandexmini_2` |
+| Станция Миди | `cucumber` |
+| Станция Мини 3 Про | `pickle` |
+| Станция Мини 3 | `bergamot` |
+| Станция Лайт 2 (с часами и без) | `plum` |
+| Станция Стрит | `mango` |
+| Станция 2 | `yandexstation_2` |
+| Станция 3 | `orion` |
+
+Полный список моделей — в [матрице стенда](docs/KUYASE-MATRIX.md), сборка с исходников — в [BUILDING.md](docs/BUILDING.md).
+
+Пример для Станции Мини 3 (`bergamot`):
 
 ```sh
-yam install --yes ytm-alice-0.7.8-yandexmicro.yampkg
-/data/yam/bin/ytm-alice daemon install
+# с компьютера — закинуть пакет на колонку
+scp ytm-alice-0.7.8-fork-bergamot.yampkg root@IP_КОЛОНКИ:/tmp/
+
+# на колонке — установить и перезапустить службу
+yam install --yes /tmp/ytm-alice-0.7.8-fork-bergamot.yampkg
+/data/yam/bin/ytm-alice daemon restart
 ```
+
+Если SSH недоступен, но есть adb: `adb push ytm-alice-0.7.8-fork-bergamot.yampkg /data/yam/` и запустите те же команды установки на колонке. При первой установке вместо `daemon restart` выполните `daemon install`.
+
+Проверка: `ytm-alice --version` → `0.7.8`, веб-панель `http://IP_КОЛОНКИ:24721`.
+
+Существующие настройки (`youtube_only`, `playback_led`, cookies) сохраняются. Если после установки играет старая версия — перезагрузите колонку. Контрольные суммы всех пакетов — в файле `SHA256SUMS` рядом с пакетами в релизе.
+
+Форк не распространяется через официальный репозиторий, поэтому автообновления нет: новые сборки нужно ставить вручную. Для возврата на официальную версию установите `ytm-alice-0.7.8-<платформа>.yampkg` из [релиза upstream](https://github.com/SPAWNRYS-ban/ytm-alice/releases/tag/v0.7.8).
 
 ## Веб-панель и аккаунт
 
